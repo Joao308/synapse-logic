@@ -99,7 +99,8 @@ async function callOpenRouter(messages, model) {
 async function callGemini(messages, model) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw Object.assign(new Error('Gemini não está configurado no Render.'), { status:503 });
-  const selected = typeof model === 'string' && /^gemini-[a-zA-Z0-9._-]+$/.test(model) ? model : (process.env.GEMINI_MODEL || 'gemini-2.5-flash');
+  const requested = typeof model === 'string' && /^gemini-[a-zA-Z0-9._-]+$/.test(model) ? model : (process.env.GEMINI_MODEL || 'gemini-3.8-flash');
+  const selected = requested === 'gemini-2.5-flash' ? 'gemini-3.8-flash' : requested;
   const contents = messages.filter(m=>m.role!=='system').map(m=>({ role:m.role==='assistant'?'model':'user', parts:[{text:m.content}] }));
   const system = messages.find(m=>m.role==='system')?.content || 'Você é Synapse AI, assistente da plataforma Synapse Logic. Responda em português brasileiro por padrão, com clareza e sem inventar informações.';
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(selected)}:generateContent?key=${encodeURIComponent(key)}`, {
@@ -130,10 +131,9 @@ async function listFreeModels() {
     } catch {}
   }
  if (process.env.GEMINI_API_KEY) {
-  const id = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-  const name = id === 'gemini-3.8-flash'
-    ? 'Gemini 3.8 Flash'
-    : id;
+  const configured = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+  const id = configured === 'gemini-2.5-flash' ? 'gemini-3.8-flash' : configured;
+  const name = id === 'gemini-3.8-flash' ? 'Gemini 3.8 Flash' : id;
 
   models.unshift({
     provider: 'gemini',
@@ -149,7 +149,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options','DENY');
-  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  res.setHeader('Permissions-Policy','camera=(self), microphone=(self), geolocation=()');
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   try {
