@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#212121"><meta name="description" content="Synapse Logic — seu espaço de conversa e criação com inteligência artificial.">
+  <title>Synapse Logic</title><link rel="icon" href="synapse-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <a class="brand" href="#" aria-label="Synapse Logic início"><img src="synapse-icon.svg" alt=""><span>Synapse Logic</span></a>
+      <button class="icon-btn sidebar-close" id="closeSidebar" aria-label="Fechar menu">×</button>
+    </div>
+    <button class="new-chat" id="newChat"><span class="new-icon">＋</span><span>Nova conversa</span><kbd>⌘ K</kbd></button>
+    <nav class="main-nav" aria-label="Menu principal">
+      <button class="nav-link active" id="navChat"><span class="nav-symbol">✳</span> Chat</button>
+      <button class="nav-link" id="navExplore"><span class="nav-symbol">◈</span> Explorar recursos</button>
+    </nav>
+    <div class="history-wrap"><div class="history-label">Seus chats</div><div id="historyList" class="history-list"><div class="history-empty">Suas conversas aparecerão aqui.</div></div></div>
+    <div class="sidebar-bottom">
+      <div class="plan-card"><div class="plan-mark">✦</div><div><b>Synapse AI</b><small>Seu espaço de ideias</small></div><span class="plan-dot"></span></div>
+      <button class="profile-button" id="profileButton"><span class="profile-avatar" id="profileAvatar">S</span><span class="profile-copy"><b id="profileEmail">Minha conta</b><small>Conta pessoal</small></span><span class="profile-more">•••</span></button>
+    </div>
+  </aside>
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left"><button class="icon-btn menu-toggle" id="openSidebar" aria-label="Abrir menu">☰</button><button class="model-button" id="modelButton"><span class="model-spark">✳</span> <span id="selectedModelName">Synapse AI</span> <span class="model-chevron">⌄</span></button><div class="model-menu" id="modelMenu" hidden><div class="model-menu-title">Escolher modelo</div><div id="modelOptions"><div class="model-loading">Carregando modelos disponíveis…</div></div></div></div>
+      <div class="top-right"><button class="share-button" id="shareButton" title="Compartilhar conversa">↗ <span>Compartilhar</span></button><button class="icon-btn" id="moreButton" aria-label="Mais opções">•••</button></div>
+    </header>
+    <section class="chat-stage" id="chatStage">
+      <div class="conversation" id="conversation">
+        <div class="welcome" id="welcome">
+          <div class="welcome-symbol"><span>✳</span></div>
+          <h1>O que vamos criar hoje?</h1>
+          <p>Converse, explore ideias e transforme seus planos em realidade.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Explique um assunto difícil de forma simples, com exemplos."><span class="suggestion-icon">▤</span><span><b>Aprender algo</b><small>Entenda qualquer assunto</small></span><span class="suggestion-arrow">↗</span></button>
+            <button class="suggestion" data-prompt="Ajude-me a criar um projeto de programação do zero, passo a passo."><span class="suggestion-icon">⌘</span><span><b>Programar</b><small>Crie e corrija código</small></span><span class="suggestion-arrow">↗</span></button>
+            <button class="suggestion" data-prompt="Me ajude a organizar minhas ideias e montar um plano de ação."><span class="suggestion-icon">◫</span><span><b>Organizar ideias</b><small>Transforme planos em etapas</small></span><span class="suggestion-arrow">↗</span></button>
+            <button class="suggestion" data-prompt="Analise este problema e apresente algumas soluções criativas."><span class="suggestion-icon">✧</span><span><b>Explorar soluções</b><small>Pense em novas possibilidades</small></span><span class="suggestion-arrow">↗</span></button>
+          </div>
+        </div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+      </div>
+    </section>
+    <div class="composer-area">
+      <form class="composer" id="chatForm">
+        <div id="attachmentBar" class="attachment-bar" hidden></div>
+        <textarea id="chatInput" rows="1" maxlength="8000" placeholder="Pergunte alguma coisa" aria-label="Mensagem" required></textarea>
+        <div class="composer-actions">
+          <div class="composer-left"><button class="round-tool" type="button" id="attachButton" title="Anexar arquivo">＋</button><input id="fileInput" type="file" hidden accept=".txt,.md,.csv,.json,.log"><button class="tool-label" type="button" id="toolsButton">◈ <span>Ferramentas</span></button></div>
+          <div class="composer-right"><span class="voice-hint" id="voiceHint"></span><button class="round-tool mic-button" type="button" id="micButton" title="Ditado por voz">♩</button><button class="send-button" type="submit" id="sendButton" aria-label="Enviar mensagem">↑</button></div>
+        </div>
+      </form>
+      <p class="disclaimer">A Synapse AI pode cometer erros. Confira informações importantes.</p>
+    </div>
+    <footer class="mobile-footer"><span>Synapse Logic</span><span>IA para suas ideias</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="authModal" hidden><form class="auth-modal" id="authForm"><div class="auth-logo">✳</div><h2 id="authTitle">Entre na Synapse Logic</h2><p id="authDescription">Acesse sua conta para continuar suas conversas.</p><label>E-mail<input id="authEmail" type="email" autocomplete="email" required placeholder="voce@email.com"></label><label>Senha<input id="authPassword" type="password" minlength="10" autocomplete="current-password" required placeholder="Mínimo de 10 caracteres"></label><button class="forgot-link" id="forgotPassword" type="button">Esqueci minha senha</button><p class="auth-error" id="authError"></p><button class="auth-submit" id="authSubmit" type="submit">Entrar</button><button class="auth-switch" id="authSwitch" type="button">Não tem conta? Criar conta</button><button class="auth-later" id="authLater" type="button">Continuar sem entrar</button></form></div>
+<div class="popover" id="accountMenu" hidden><button id="accountLogout">Sair da conta</button></div>
+<div class="popover tools-popover" id="toolsMenu" hidden><button type="button" id="webSearchOption" disabled>⌕ Pesquisa na web <small>Indisponível nesta versão</small></button><button type="button" id="dataOption">▤ Anexar arquivo de texto</button></div>
+</body></html>
